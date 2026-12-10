@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ライフプラン入力ページ</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #FFF9F1; }
+  iframe { border: 0; width: 100%; height: 100%; display: block; }
+  .msg { font-family: sans-serif; color: #44352E; padding: 2em 1.5em; line-height: 1.8; }
+</style>
+</head>
+<body>
+<script>
+  var app = new URLSearchParams(location.search).get('app') || '';
+  var ok = false;
+  try {
+    var u = new URL(app);
+    ok = u.protocol === 'https:' && u.hostname === 'script.google.com';
+  } catch (e) { ok = false; }
+  if (ok) {
+    var f = document.createElement('iframe');
+    f.src = app;
+    f.title = 'ライフプラン入力ページ';
+    document.body.appendChild(f);
+  } else {
+    document.body.innerHTML = '<div class="msg">入力ページのアドレスが正しくありません。<br>担当者から届いたリンクをそのまま開いてください。</div>';
+  }
+</script>
+</body>
+</html>
