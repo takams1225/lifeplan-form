@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>家計の収支表（入力の補助）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--terra:#d97742;--terra-deep:#bc5c28;--terra-soft:#f7e3d3;--bg:#fbf5ea;--card:#fffdf8;--ink:#3e2a1e;--ink-soft:#6f5747;--line:#ecd9c4;--sage:#51715b;--sage-soft:#e6ebdd;--danger:#b4442f;--input-bg:#fff;--auto:#1d4ed8}
+@media(prefers-color-scheme:dark){:root{--terra:#e08a54;--terra-deep:#eda26e;--terra-soft:#4a3220;--bg:#241a12;--card:#2f2115;--ink:#f4e8d7;--ink-soft:#c9ae97;--line:#54402c;--sage:#a3b493;--sage-soft:#39412f;--input-bg:#241a12;--auto:#93c5fd}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP",sans-serif;font-size:16px;line-height:1.7;overflow-wrap:break-word;line-break:strict}
+p,label,h1,h2,h3,button,li{text-wrap:pretty}
+.wrap{max-width:660px;margin:0 auto;padding:0 16px 64px}
+.cover{margin:0 -16px;padding:36px 20px 28px;background:linear-gradient(180deg,#fff1df 0%,var(--card) 100%);border-radius:0 0 24px 24px}
+@media(prefers-color-scheme:dark){.cover{background:linear-gradient(180deg,#3d2817 0%,var(--card) 100%)}}
+.brand{display:flex;align-items:center;gap:8px;font-family:"Zen Maru Gothic",sans-serif;font-weight:700;color:var(--terra-deep);font-size:14px;letter-spacing:.08em;margin:0 0 6px}
+.brand::before{content:"";width:22px;height:4px;border-radius:999px;background:var(--terra);flex:none}
+.cover h1{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:30px;line-height:1.35;letter-spacing:.01em;margin:0 0 12px}
+.cover p{margin:0 0 8px;color:var(--ink-soft);font-size:15px}
+.points{margin:14px 0 0;padding:12px 14px;background:var(--terra-soft);border-radius:14px;font-size:14px}
+.points ul{padding-left:4px;margin:0;list-style-position:inside}.points li{margin:2px 0}
+.progress-bar{position:sticky;top:0;z-index:20;margin:0 -16px;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.progress-bar .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.progress-bar .label{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:15px}
+.progress-bar .count{font-size:14px;color:var(--ink-soft);white-space:nowrap}
+.progress-note{margin:6px 0 0;font-size:14px;color:var(--ink-soft);line-height:1.65}
+.track{height:10px;border-radius:999px;background:var(--terra-soft);margin-top:6px;overflow:hidden}
+.fill{height:100%;width:0%;background:var(--terra);border-radius:999px;transition:width .3s ease}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 18px;margin-top:20px}
+.card h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:20px;line-height:1.4;margin:0 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.card h2 .no{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--terra);color:#fff;font-size:15px;flex:none}
+.card h2 .done{font-size:12px;font-weight:700;color:var(--sage);background:var(--sage-soft);border-radius:999px;padding:2px 10px;display:none}
+.card.filled h2 .done{display:inline-block}
+.sec-note{color:var(--ink);font-size:14px;line-height:1.65;margin:0 0 6px;background:var(--sage-soft);border-radius:10px;padding:10px 12px}
+.card h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:18px;margin:22px 0 2px}
+.field{padding:12px 0 4px;border-top:1px dashed var(--line)}
+.field:first-of-type{border-top:none}
+.flabel{display:block;font-weight:700;font-size:16px;margin-bottom:2px}
+.entry-check{display:inline-block;width:1.25em;text-align:right;font-size:.85em;color:var(--sage);visibility:hidden}
+.field.entry-valid .entry-check{visibility:visible}
+.blank-badge{display:inline-block;font-size:12px;font-weight:700;color:var(--sage);background:var(--sage-soft);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 0 6px}
+.hint{color:var(--ink-soft);font-size:14px;line-height:1.65;margin:0 0 8px}
+.money{display:flex;align-items:center;gap:8px}
+.money input{flex:1;min-width:0;min-height:52px;font-size:18px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--input-bg);color:var(--ink);font-family:inherit;text-align:right;font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--ink-soft);opacity:.55;font-size:16px}
+.money input:focus{outline:none;border-color:var(--terra);box-shadow:0 0 0 3px rgba(217,119,66,.35)}
+.unit{font-size:14px;color:var(--ink-soft);white-space:nowrap;font-weight:700}
+.field.error input{border-color:var(--danger)}
+.err-msg{display:none;color:var(--danger);font-size:14px;line-height:1.65;margin:4px 0 0}
+.field.error .err-msg{display:block}
+.callout{margin:12px 0 10px;padding:12px 14px;background:var(--terra-soft);border:2px solid var(--terra);border-radius:12px;font-size:15px;line-height:1.65}
+.callout .co-label{display:inline-block;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:14px;color:#fff;background:var(--terra);border-radius:999px;padding:1px 10px;margin-bottom:6px}
+.callout p{margin:0}.callout strong{color:var(--terra-deep)}
+.auto-calc-row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.55rem 0;border-bottom:1px dashed var(--line);margin-top:8px}
+.ac-head{font-size:14px;color:var(--ink-soft);min-width:0}
+.ac-num{font-size:18px;font-weight:700;color:var(--auto);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ac-note{font-size:14px;color:var(--ink-soft);line-height:1.65;margin:4px 0 0}
+.source-note{font-size:13px;color:var(--ink-soft);line-height:1.65;border-top:1px dashed var(--line);margin:16px 0 0;padding-top:10px}
+.result-big{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:32px;line-height:1.35;color:var(--auto);font-variant-numeric:tabular-nums;margin:8px 0 2px}
+.result-big.neg{color:var(--danger)}
+textarea{width:100%;min-height:230px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--input-bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.7}
+textarea:focus{outline:none;border-color:var(--terra);box-shadow:0 0 0 3px rgba(217,119,66,.35)}
+.btn{display:block;width:100%;min-height:56px;padding:14px 18px;border:none;border-radius:16px;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:18px;cursor:pointer}
+.btn-main{background:var(--terra);color:#fff;margin-top:18px}.btn-main:active{background:var(--terra-deep)}
+.btn-sub{background:var(--sage-soft);color:var(--ink);margin-top:12px}
+.btn-ghost{background:transparent;color:var(--terra-deep);border:2px solid var(--terra);margin-top:12px}
+button:focus-visible{outline:3px solid rgba(217,119,66,.55);outline-offset:2px}
+.msg{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14.5px;background:var(--sage-soft)}
+.msg.show{display:block}
+footer{color:var(--ink-soft);font-size:13px;line-height:1.65;margin-top:20px}
+@media print{.progress-bar,.btn{display:none}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="cover">
+<p class="brand">わが家の未来設計書</p>
+<h1>家計の収支表</h1>
+<p>毎月の支出が分からないときに、1か月あたりの金額を整理するための表です。ここで出した数字を、お客様入力シートの欄に入れてください。分かる範囲で大丈夫です。</p>
+<div class="points"><ul>
+<li>金額は<strong>円</strong>で入力してください。例：30万円は「300000」</li>
+<li>分からない項目は<strong>空欄</strong>のままで構いません。ない項目は「0」を入力してください</li>
+<li>年払いや、ときどき払うものは、年間の金額を<strong>12で割って</strong>入力してください</li>
+<li>正確な金額が分からないときは、通帳やカード明細の直近3か月の平均で大丈夫です。残りは面談で一緒に確認します</li>
+<li>入力内容は<strong>このスマホやパソコンの中だけに保存されます</strong>。外部に送られることはありません</li>
+</ul></div>
+</header>
+
+<div class="progress-bar" aria-live="polite">
+<div class="row"><span class="label" id="progressLabel">入力した項目</span><span class="count" id="progressCount"></span></div>
+<div class="track" role="progressbar" aria-label="入力した項目の割合" aria-valuemin="0" aria-valuemax="31" aria-valuenow="0" id="progressTrack"><div class="fill" id="progressFill"></div></div>
+<p class="progress-note" id="progressNote">金額が未確認の項目は空欄で大丈夫です</p>
+</div>
+
+<section class="card" data-section>
+<h2><span class="no">1</span>資産<span class="done">記入あり</span></h2>
+<p class="sec-note">預貯金・投資・その他の資産について、現在の残高や、いまの金額の目安を入力してください。保険の解約返戻金は、分かる方のみで大丈夫です。</p>
+<div class="field" data-field="asset_bank">
+<label class="flabel field-title" for="asset_bank">銀行の預貯金<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">普通預金・定期預金などの合計です。投資（NISAなど）や保険の解約返戻金は含めないでください。通帳や銀行アプリの残高で確認できます。</p>
+<div class="money"><input id="asset_bank" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：1,200,000" data-key="asset_bank"><span class="unit">円</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="asset_insurance">
+<label class="flabel field-title" for="asset_insurance">保険の解約返戻金<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">保険証券が手元にある方のみ入力してください。分からない場合は空欄で大丈夫です。面談で一緒に確認します。</p>
+<div class="money"><input id="asset_insurance" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：850,000" data-key="asset_insurance"><span class="unit">円</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="asset_invest">
+<label class="flabel field-title" for="asset_invest">投資（NISAなど）<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">いまの金額の目安を入力してください。銀行の預貯金や保険の解約返戻金は含めないでください。</p>
+<div class="money"><input id="asset_invest" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：1,000,000" data-key="asset_invest"><span class="unit">円</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="asset_other">
+<label class="flabel field-title" for="asset_other">その他の資産<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">iDeCo・財形貯蓄など、上記以外の資産の金額です。銀行の預貯金・投資・保険の解約返戻金は含めないでください。</p>
+<div class="money"><input id="asset_other" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：300,000" data-key="asset_other"><span class="unit">円</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="auto-calc-row"><span class="ac-head">資産の合計（自動計算）</span><span class="ac-num" id="total_assets">0円</span></div><p class="ac-note">入力した資産の合計です。空欄の項目は、合計では0円として計算しています。</p>
+<p class="source-note">※「例：」の金額は書き方の例です。標準額ではありません。空欄の金額を、標準額で置き換えることはありません。</p>
+</section>
+
+<section class="card" data-section>
+<h2><span class="no">2</span>加入中の保険<span class="done">記入あり</span></h2>
+<p class="sec-note">保険料は月額で入力してください。年払いの契約は、年額を12で割ってください。掛け捨てと貯蓄型の分け方は、面談で一緒に確認します。</p>
+<div class="field" data-field="ins_medical">
+<label class="flabel field-title" for="ins_medical">医療保険<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">毎月の保険料です。年払いの契約は、年額を12で割って入力してください。給与から引かれている保険料は含めないでください（手取りからすでに引かれているため）。</p>
+<div class="money"><input id="ins_medical" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：8,000" data-key="ins_medical"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="ins_cancer">
+<label class="flabel field-title" for="ins_cancer">がん保険<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">毎月の保険料です。年払いの契約は、年額を12で割って入力してください。給与から引かれている分は含めないでください。</p>
+<div class="money"><input id="ins_cancer" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：3,000" data-key="ins_cancer"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="ins_life">
+<label class="flabel field-title" for="ins_life">生命保険<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">毎月の保険料です。貯蓄型の保険もここに入れてください。下の「投資・積み立ての内訳」の保険と重ねて入れないでください。</p>
+<div class="money"><input id="ins_life" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：10,000" data-key="ins_life"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="ins_pension">
+<label class="flabel field-title" for="ins_pension">個人年金保険<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">毎月の保険料です。年払いの契約は、年額を12で割って入力してください。</p>
+<div class="money"><input id="ins_pension" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：10,000" data-key="ins_pension"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="ins_other1">
+<label class="flabel field-title" for="ins_other1">その他の保険①<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">上記以外の保険の毎月の保険料です。火災保険など、年払いのものは年額を12で割ってください。自動車保険は下の交通費に入れてください（生活費に含めるため）。</p>
+<div class="money"><input id="ins_other1" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：5,000" data-key="ins_other1"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="ins_other2">
+<label class="flabel field-title" for="ins_other2">その他の保険②<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">上記以外の保険の毎月の保険料です。加入していない場合は0円、分からない場合は空欄にしてください。</p>
+<div class="money"><input id="ins_other2" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：5,000" data-key="ins_other2"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="auto-calc-row"><span class="ac-head">保険料の合計（自動計算）</span><span class="ac-num" id="total_insurance">0円</span></div><p class="ac-note">下の収支表の「保険料」に自動で入ります。</p>
+<div class="callout"><span class="co-label">確認してください</span><p>給与から引かれている保険料は含めないでください。手取りからすでに引かれているためです。</p></div>
+<p class="source-note">※「例：」の金額は書き方の例です。標準額ではありません。空欄の金額を、標準額で置き換えることはありません。</p>
+</section>
+
+<section class="card" data-section>
+<h2><span class="no">3</span>収支表（月）<span class="done">記入あり</span></h2>
+<p class="sec-note">1か月あたりの収入と支出です。分からない項目は空欄のままで構いません。残りは面談で一緒に確認します。</p>
+
+<h3>収入</h3>
+<div class="field" data-field="inc_salary">
+<label class="flabel field-title" for="inc_salary">給料（手取り）<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">税金・社会保険料を引いた手取りです。世帯分を合わせて入力してください。給与明細の「差引支給額」で確認できます。ボーナスは含めないでください。</p>
+<div class="money"><input id="inc_salary" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：300,000" data-key="inc_salary"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="inc_bonus">
+<label class="flabel field-title" for="inc_bonus">ボーナス（1か月あたり）<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">年間の手取りボーナスを12で割った金額です。ボーナスがない場合は0円、分からない場合は空欄にしてください。</p>
+<div class="money"><input id="inc_bonus" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：50,000" data-key="inc_bonus"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="inc_other">
+<label class="flabel field-title" for="inc_other">その他の収入<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">副業・年金・児童手当など、給料とボーナス以外の毎月の収入です。年間の金額は12で割ってください。</p>
+<div class="money"><input id="inc_other" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：10,000" data-key="inc_other"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="auto-calc-row"><span class="ac-head">収入の合計（自動計算）</span><span class="ac-num" id="total_income">0円</span></div>
+
+<h3>支出</h3>
+<p class="hint">家賃は生活費とは別に計算します。食費・光熱費・通信費・日用品などは、家賃を除いた生活費としてまとめます。教育費・保育料は含めないでください。</p>
+<div class="field" data-field="exp_rent">
+<label class="flabel field-title" for="exp_rent">家賃等<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">毎月の家賃です。生活費とは別に計算します。持ち家で家賃がない場合は0円、分からない場合は空欄にしてください。賃貸で管理費・駐車場代を家賃と一緒に払っている場合は、その合計を入れてください。持ち家の管理費などは、下の「家の維持費」に入れてください。</p>
+<div class="money"><input id="exp_rent" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：65,000" data-key="exp_rent"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="exp_home_maintenance">
+<label class="flabel field-title" for="exp_home_maintenance">家の維持費（持ち家の方）<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">管理費・修繕積立金・固定資産税などの合計です。固定資産税など年払いのものは、年額を12で割ってください。戸建ての目安は月1万〜2万円、分譲マンションの目安は月2〜4万円です。住宅ローンの返済は含めないでください。賃貸の方は0円、分からない場合は空欄にしてください。入力シートでは、生活費に含めた分の内訳として扱います。</p>
+<div class="money"><input id="exp_home_maintenance" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：30,000" data-key="exp_home_maintenance"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="callout" id="home_warn" hidden><span class="co-label">確認してください</span><p>家賃と家の維持費の両方に入力があります。<strong>管理費を両方に入れていないか</strong>確認してください。</p></div>
+<div class="field" data-field="exp_food">
+<label class="flabel field-title" for="exp_food">食費<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">自宅での食事の材料費などです。外食は下の「娯楽費（外食含む）」に入れてください。分からないときは、カード明細や家計簿の直近3か月の平均で大丈夫です。</p>
+<div class="money"><input id="exp_food" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：60,000" data-key="exp_food"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="exp_utilities">
+<label class="flabel field-title" for="exp_utilities">光熱費（電気・水道・ガス）<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">季節で金額が変わるため、直近3か月、できれば1年分の平均で大丈夫です。</p>
+<div class="money"><input id="exp_utilities" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：15,000" data-key="exp_utilities"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="exp_daily">
+<label class="flabel field-title" for="exp_daily">日用品<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">洗剤・ティッシュ・シャンプーなど、毎月買う日用品の合計です。食費と分けて分かる範囲で大丈夫です。</p>
+<div class="money"><input id="exp_daily" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：10,000" data-key="exp_daily"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="exp_phone">
+<label class="flabel field-title" for="exp_phone">携帯電話・Wi-Fi<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">携帯電話と自宅のインターネットの合計です。端末の分割払いが含まれている場合も、そのまま合計で大丈夫です。</p>
+<div class="money"><input id="exp_phone" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：7,000" data-key="exp_phone"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="exp_subscription">
+<label class="flabel field-title" for="exp_subscription">定額サービス（サブスク）<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">動画・音楽・アプリなどの毎月の利用料の合計です。年払いのものは年額を12で割ってください。</p>
+<div class="money"><input id="exp_subscription" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：3,000" data-key="exp_subscription"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="exp_beauty">
+<label class="flabel field-title" for="exp_beauty">美容（化粧品・施術など）<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">化粧品・美容院・施術などの合計です。ときどき払うものは、年間の金額を12で割ってください。</p>
+<div class="money"><input id="exp_beauty" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：10,000" data-key="exp_beauty"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="exp_clothes">
+<label class="flabel field-title" for="exp_clothes">服<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">服・靴・かばんなどの合計です。季節で変わるため、年間の金額を12で割った目安で大丈夫です。</p>
+<div class="money"><input id="exp_clothes" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：10,000" data-key="exp_clothes"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="exp_leisure">
+<label class="flabel field-title" for="exp_leisure">娯楽費（外食含む）<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">外食・趣味・交際費などの合計です。旅行は下の欄に入れてください。</p>
+<div class="money"><input id="exp_leisure" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：20,000" data-key="exp_leisure"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="exp_transport">
+<label class="flabel field-title" for="exp_transport">交通費<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">電車・バス・ガソリン代・駐車場代・自動車保険などの合計です。車検は2年分の金額を24で割ってください。車のローン返済は下の「負債の内訳」に入れてください。</p>
+<div class="money"><input id="exp_transport" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：10,000" data-key="exp_transport"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="exp_travel">
+<label class="flabel field-title" for="exp_travel">旅行<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">年間の旅行の金額を12で割った金額です。旅行に行かない場合は0円にしてください。</p>
+<div class="money"><input id="exp_travel" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：10,000" data-key="exp_travel"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="auto-calc-row"><span class="ac-head">保険料（自動計算）</span><span class="ac-num" id="auto_insurance">0円／月</span></div>
+<p class="ac-note">②の保険料の合計が自動で入ります。ここに重ねて入力する必要はありません。</p>
+<div class="auto-calc-row"><span class="ac-head">投資・積み立て（自動計算）</span><span class="ac-num" id="auto_saving">0円／月</span></div>
+<p class="ac-note">下の内訳の合計が自動で入ります。</p>
+<div class="auto-calc-row"><span class="ac-head">負債の返済（自動計算）</span><span class="ac-num" id="auto_debt">0円／月</span></div>
+<p class="ac-note">下の内訳の合計が自動で入ります。</p>
+<div class="auto-calc-row"><span class="ac-head">支出の合計（自動計算）</span><span class="ac-num" id="total_expense">0円</span></div>
+<p class="ac-note" id="blank_note"></p>
+
+<h3>投資・積み立ての内訳</h3>
+<p class="sec-note">含めるもの：銀行・投資への積み立て。「保険への積み立て」は、②の保険料のうち貯蓄型の分を分けるための欄です。支出には②で数えているため、ここでは重ねて数えません。</p>
+<div class="field" data-field="save_bank">
+<label class="flabel field-title" for="save_bank">銀行への貯蓄<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">毎月、銀行預金へ移している金額です。収入から支出を引いた黒字は自動で預貯金に積み上がるため、入力シートでは確認用として扱います。</p>
+<div class="money"><input id="save_bank" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：30,000" data-key="save_bank"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="save_insurance">
+<label class="flabel field-title" for="save_insurance">保険への積み立て（②のうち貯蓄型）<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">②に入れた保険料のうち、学資保険・貯蓄型保険の分だけを入力してください。入力シートの「貯蓄型の保険料」へ入れる数字です。支出の合計には重ねて数えません。</p>
+<div class="money"><input id="save_insurance" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：15,000" data-key="save_insurance"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="save_invest">
+<label class="flabel field-title" for="save_invest">投資の積み立て<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">NISA・iDeCoなどへの毎月の積み立てです。貯蓄型保険の保険料はここに含めないでください。</p>
+<div class="money"><input id="save_invest" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：33,000" data-key="save_invest"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="auto-calc-row"><span class="ac-head">投資・積み立ての合計（自動計算）</span><span class="ac-num" id="total_saving">0円</span></div>
+<div class="callout" id="dup_warn" hidden><span class="co-label">確認してください</span><p>「保険への積み立て（②のうち貯蓄型）」が、②の保険料の合計を超えています。<strong>②にその保険料が入っているか</strong>確認してください。</p></div>
+
+<h3>負債の内訳</h3>
+<p class="sec-note">いま返済中のものだけ入力してください。これから借りる住宅ローンは含めないでください。</p>
+<div class="field" data-field="debt_scholarship">
+<label class="flabel field-title" for="debt_scholarship">奨学金の返済<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">毎月の返済額です。返済していない場合は0円、分からない場合は空欄にしてください。</p>
+<div class="money"><input id="debt_scholarship" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：15,000" data-key="debt_scholarship"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="debt_car">
+<label class="flabel field-title" for="debt_car">自動車ローンの返済<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">毎月の返済額です。ガソリン代・駐車場代は上の交通費に入れてください。</p>
+<div class="money"><input id="debt_car" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：30,000" data-key="debt_car"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="field" data-field="debt_housing">
+<label class="flabel field-title" for="debt_housing">住宅ローンの返済<span class="entry-check" aria-hidden="true">✓</span></label>
+<span class="blank-badge">空欄＝未確認（0円ではありません）</span>
+<p class="hint">いま返済中の住宅ローンの毎月の返済額です。これから借りる予定の住宅ローンは含めないでください。</p>
+<div class="money"><input id="debt_housing" type="number" min="0" inputmode="numeric" autocomplete="off" placeholder="例：80,000" data-key="debt_housing"><span class="unit">円／月</span></div>
+<p class="err-msg">金額を確認してください。0円以上の数字で入力してください。</p>
+</div>
+<div class="auto-calc-row"><span class="ac-head">負債の返済の合計（自動計算）</span><span class="ac-num" id="total_debt">0円</span></div>
+<p class="source-note">※「例：」の金額は書き方の例です。標準額ではありません。空欄の金額を、標準額で置き換えることはありません。</p>
+</section>
+
+<section class="card">
+<h2><span class="no">4</span>余力</h2>
+<p class="sec-note">収入から支出を引いた金額です。貯蓄・積み立ても支出に入れて計算しています。</p>
+<div class="result-big" id="surplus">0円／月</div>
+<p class="hint" id="surplus_note"></p>
+<p class="source-note">※青い数字は自動で計算した数字です。入力した数字は黒のまま表示されます。空欄の項目がある場合、その分だけ合計が小さくなっています。</p>
+</section>
+
+<section class="card">
+<h2><span class="no">5</span>お客様入力シートへ入れる数字</h2>
+<p class="sec-note">自動では入りません。「入力シートへそのまま入れる数字」を見ながら、入力シートの同じ名前の欄へ手で入れてください。生活費は家賃を含まない金額で、家の維持費はその内訳です。収入は世帯の合計のため、入力シートでは本人・配偶者とボーナス年額に分けて確認してください。</p>
+<label class="flabel" for="summary">まとめた数字</label>
+<textarea id="summary" readonly></textarea>
+<button type="button" class="btn btn-main" id="copy_btn">この内容をコピーする</button>
+<button type="button" class="btn btn-sub" onclick="window.print()">印刷する</button>
+<button type="button" class="btn btn-ghost" id="clear_btn">入力を全部消す</button>
+<p class="msg" id="copy_msg" role="status"></p>
+</section>
+
+<footer>入力した内容はこの端末のブラウザにだけ保存されます。外部へ送信されません。分からない項目は空欄のままで大丈夫です。面談で一緒に確認します。</footer>
+</div>
+<script>
+(function(){
+var inputs=Array.prototype.slice.call(document.querySelectorAll('input[data-key]'));
+var STORE='shushi-helper-v1';
+function raw(key){var el=document.querySelector('input[data-key="'+key+'"]');return el?el.value:'';}
+function val(key){var v=raw(key);if(v==='')return null;var n=Number(v);return isNaN(n)?null:n;}
+function sum(keys){return keys.reduce(function(a,k){var v=val(k);return a+(v===null||v<0?0:v);},0);}
+function yen(n){return n.toLocaleString('ja-JP')+'円';}
+function set(id,text){document.getElementById(id).textContent=text;}
+var ASSETS=['asset_bank','asset_insurance','asset_invest','asset_other'];
+var INS=['ins_medical','ins_cancer','ins_life','ins_pension','ins_other1','ins_other2'];
+var INC=['inc_salary','inc_bonus','inc_other'];
+var EXP=['exp_rent','exp_home_maintenance','exp_food','exp_utilities','exp_daily','exp_phone','exp_subscription','exp_beauty','exp_clothes','exp_leisure','exp_transport','exp_travel'];
+var SAVE=['save_bank','save_insurance','save_invest'];
+var DEBT=['debt_scholarship','debt_car','debt_housing'];
+var LABELS={asset_bank:'銀行の預貯金',asset_insurance:'保険の解約返戻金',asset_invest:'投資（NISAなど）',asset_other:'その他の資産',ins_medical:'医療保険',ins_cancer:'がん保険',ins_life:'生命保険',ins_pension:'個人年金保険',ins_other1:'その他の保険①',ins_other2:'その他の保険②',inc_salary:'給料（手取り）',inc_bonus:'ボーナス（1か月あたり）',inc_other:'その他の収入',exp_rent:'家賃等',exp_home_maintenance:'家の維持費',exp_food:'食費',exp_utilities:'光熱費',exp_daily:'日用品',exp_phone:'携帯電話・Wi-Fi',exp_subscription:'定額サービス（サブスク）',exp_beauty:'美容',exp_clothes:'服',exp_leisure:'娯楽費（外食含む）',exp_transport:'交通費',exp_travel:'旅行',save_bank:'銀行への貯蓄',save_insurance:'保険への積み立て',save_invest:'投資の積み立て',debt_scholarship:'奨学金の返済',debt_car:'自動車ローンの返済',debt_housing:'住宅ローンの返済'};
+function calc(){
+var assets=sum(ASSETS),ins=sum(INS),inc=sum(INC),expItems=sum(EXP),save=sum(SAVE),debt=sum(DEBT);
+var saveExpense=sum(['save_bank','save_invest']);var expense=expItems+ins+saveExpense+debt,surplus=inc-expense;
+set('total_assets',yen(assets));set('total_insurance',yen(ins)+'／月');set('total_income',yen(inc)+'／月');
+set('auto_insurance',yen(ins)+'／月');set('auto_saving',yen(saveExpense)+'／月');set('auto_debt',yen(debt)+'／月');
+set('total_expense',yen(expense)+'／月');set('total_saving',yen(saveExpense)+'／月');set('total_debt',yen(debt)+'／月');
+var filled=0;
+inputs.forEach(function(el){
+var v=el.value===''?null:Number(el.value);
+var valid=v!==null&&!isNaN(v)&&v>=0;
+if(valid)filled++;
+var f=el.closest('.field');
+f.classList.toggle('entry-valid',valid);
+f.classList.toggle('error',el.value!==''&&!valid);
+});
+document.querySelectorAll('[data-section]').forEach(function(card){
+var any=Array.prototype.some.call(card.querySelectorAll('input[data-key]'),function(el){return el.value!=='';});
+card.classList.toggle('filled',any);
+});
+set('progressCount',filled+' / '+inputs.length+'項目');
+document.getElementById('progressFill').style.width=(inputs.length?filled/inputs.length*100:0)+'%';
+document.getElementById('progressTrack').setAttribute('aria-valuenow',filled);
+document.getElementById('progressTrack').setAttribute('aria-valuemax',inputs.length);
+set('progressNote',filled===inputs.length?'全て入力済みです':'金額が未確認の項目は空欄で大丈夫です');
+var blanks=EXP.filter(function(k){return val(k)===null;});
+set('blank_note',blanks.length>0?'支出のうち '+blanks.length+' 項目が空欄です。空欄は未確認として扱い、合計では0円として計算しています。面談で一緒に確認します。':'支出は全て入力済みです。');
+document.getElementById('dup_warn').hidden=!((val('save_insurance')||0)>ins);
+document.getElementById('home_warn').hidden=!((val('exp_rent')||0)>0&&(val('exp_home_maintenance')||0)>0);
+var sEl=document.getElementById('surplus');
+sEl.textContent=yen(surplus)+'／月';sEl.className='result-big'+(surplus<0?' neg':'');
+set('surplus_note',surplus<0?'支出が収入を超えています。入力した金額と、保険料・積み立てを二重に入れていないか確認してください。':'収入から、保険料・積み立て・返済を含む支出を引いた金額です。');
+var rent=val('exp_rent');
+var living=expItems-(rent===null||rent<0?0:rent);
+var lines=['【入力シートへそのまま入れる数字】'];
+ASSETS.forEach(function(k){var v=val(k);lines.push(LABELS[k]+'：'+(v===null?'未入力':yen(v)));});
+var livingBlank=EXP.filter(function(k){return k!=='exp_rent'&&val(k)===null;}).length;lines.push('生活費（家賃は含まない）：'+yen(living)+'／月'+(livingBlank?'（未入力の項目あり）':''));
+var homeMaint=val('exp_home_maintenance');lines.push('うち家の維持費（生活費に含む内訳）：'+(homeMaint===null?'未入力':yen(homeMaint)+'／月'));
+lines.push('家賃：'+(rent===null?'未入力':yen(rent)+'／月'));
+lines.push('銀行への貯蓄：'+(val('save_bank')===null?'未入力':yen(val('save_bank'))+'／月'));
+lines.push('投資の積立：'+(val('save_invest')===null?'未入力':yen(val('save_invest'))+'／月'));
+var saveIns=val('save_insurance');lines.push('掛け捨ての保険料（毎月の支払額）：'+(saveIns===null?'未入力（分け方は面談で確認）':yen(Math.max(ins-saveIns,0))+'／月'));lines.push('貯蓄型の保険料（毎月の支払額）：'+(saveIns===null?'未入力':yen(saveIns)+'／月'));
+DEBT.forEach(function(k){var v=val(k);lines.push(LABELS[k].replace('の返済','')+'の月の返済額：'+(v===null?'未入力':yen(v)+'／月'));});
+lines.push('※返済は、入力シートで「ある／ない」と完済年も確認してください。');
+lines.push('');
+lines.push('【確認用（入力シートへそのままは入れない数字）】');
+lines.push('資産の合計：'+yen(assets));
+lines.push('保険料の合計：'+yen(ins)+'／月');
+lines.push('負債の返済の合計：'+yen(debt)+'／月');
+lines.push('収入の合計（世帯分）：'+yen(inc)+'／月');
+lines.push('※収入は、入力シートで本人・配偶者の毎月の手取りとボーナス年額に分けて確認してください。その他の収入の扱いも面談で確認してください。');
+lines.push('支出の合計：'+yen(expense)+'／月');
+lines.push('余力（収入−支出）：'+yen(surplus)+'／月');
+var missing=inputs.filter(function(el){return el.value==='';}).map(function(el){return LABELS[el.dataset.key];});
+lines.push(missing.length?'未入力：'+missing.join('、'):'全て入力済みです');
+var summaryEl=document.getElementById('summary');summaryEl.value=lines.join('\n');summaryEl.style.height='auto';summaryEl.style.height=(summaryEl.scrollHeight+140)+'px';
+}
+function save(){var data={};inputs.forEach(function(el){if(el.value!=='')data[el.dataset.key]=el.value;});try{localStorage.setItem(STORE,JSON.stringify(data));}catch(e){}}
+function load(){try{var data=JSON.parse(localStorage.getItem(STORE)||'{}');inputs.forEach(function(el){if(data[el.dataset.key]!==undefined)el.value=data[el.dataset.key];});}catch(e){}}
+inputs.forEach(function(el){el.addEventListener('input',function(){calc();save();});});
+document.getElementById('copy_btn').addEventListener('click',function(){
+var ta=document.getElementById('summary');ta.select();
+var done=function(){var m=document.getElementById('copy_msg');m.textContent='コピーしました。お客様入力シートの欄に入れてください。';m.classList.add('show');};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(done,function(){document.execCommand('copy');done();});}else{document.execCommand('copy');done();}
+});
+document.getElementById('clear_btn').addEventListener('click',function(){
+if(!confirm('入力を全部消しますか？'))return;
+inputs.forEach(function(el){el.value='';});
+try{localStorage.removeItem(STORE);}catch(e){}
+calc();
+});
+load();calc();
+})();
+</script>
+</body>
+</html>
